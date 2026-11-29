@@ -2,10 +2,10 @@
 // run loop: scripts/check.mjs runs as CI runs it, against the stand-in. Each test plants a fault and checks it is caught.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { base58, lastObject, run, unsignedProblems, verdict } from '../scripts/check.mjs'
+import { base58, lastObject, run, spawned, unsignedProblems, verdict } from '../scripts/check.mjs'
 import { listRecipes, root } from '../scripts/recipes.mjs'
 import { chosenLanguages } from './languages.mjs'
 import { Refusal, standIn } from './standin.mjs'
@@ -107,13 +107,9 @@ test('a failed run is sorted by the status the example printed', () => {
 })
 
 // The run loop, through the command CI runs.
-function cli(args, environment) {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, ['scripts/check.mjs', ...args], { cwd: root, env: environment })
-    let stdout = ''
-    child.stdout.on('data', (chunk) => (stdout += chunk))
-    child.on('close', (code) => resolve({ code, lines: stdout.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) }))
-  })
+async function cli(args, environment) {
+  const { code, stdout } = await spawned(process.execPath, ['scripts/check.mjs', ...args], root, environment)
+  return { code, lines: stdout.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) }
 }
 const rate = new Refusal(429, -32005, 'rate limit exceeded', { reason: 'RATE_LIMITED', retryAfterMs: 60000 })
 const prices = { solUsd: 150, builtUnix: 1, priced: 1, stale: 0, noroute: 0, total: 1, rows: [['So11111111111111111111111111111111111111112', 150, 1, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v']] }
@@ -172,6 +168,18 @@ test('the run loop: with no key only the keyless recipes run, on public calls, t
   } finally {
     door.close()
   }
+})
+
+// PATH names a folder that does not exist, so no runner is found on any machine, CI's included.
+test('a recipe whose runner is not on PATH ends as FAIL at once instead of hanging the run', { timeout: 10_000 }, async () => {
+  const r = recipes['webhooks/verify-a-delivery']
+  const missing = { PATH: fileURLToPath(new URL('no-such-folder', import.meta.url)), HOME: process.env.HOME }
+  const result = await run(r.dir, 'python', { env: missing, timeoutMs: 5_000 })
+  assert.deepEqual(result, { code: 127, stdout: '', stderr: 'spawn python ENOENT\n' })
+  assert.equal(verdict(result, r.recipe.expect).result, 'FAIL')
+  const out = await cli(['python', 'webhooks/verify-a-delivery'], missing)
+  assert.deepEqual(out.lines, [{ recipe: 'webhooks/verify-a-delivery', language: 'python', result: 'FAIL', exit: 127 }])
+  assert.equal(out.code, 1)
 })
 
 test('COOKBOOK_LANGUAGES=python runs no TypeScript example here: the seven tests that run one are skipped, the rest pass', { skip: process.env.COOKBOOK_LANGUAGES === 'python' ? 'this is the run it starts' : false }, () => {
