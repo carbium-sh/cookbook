@@ -29,13 +29,16 @@ export function base58(bytes) {
 let built = 0
 let binaries
 
-function spawned(command, args, cwd, env, timeoutMs) {
+/** Runs a command; resolves once with its exit code (124 when the timeout killed it) and both outputs. */
+export function spawned(command, args, cwd, env, timeoutMs) {
   return new Promise((resolve) => {
     const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs })
     let stdout = ''
     let stderr = ''
-    child.stdout.on('data', (chunk) => (stdout += chunk))
-    child.stderr.on('data', (chunk) => (stderr += chunk))
+    // A command that cannot start (spawn python ENOENT) fails as a shell would: 127 when it is not found, 126 otherwise.
+    child.on('error', (error) => resolve({ code: error.code === 'ENOENT' ? 127 : 126, stdout, stderr: `${stderr}${error.message}\n` }))
+    child.stdout?.on('data', (chunk) => (stdout += chunk))
+    child.stderr?.on('data', (chunk) => (stderr += chunk))
     child.on('close', (code) => resolve({ code: code ?? 124, stdout, stderr }))
   })
 }
