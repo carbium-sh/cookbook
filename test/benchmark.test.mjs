@@ -3,12 +3,12 @@
 // least 200 ms apart, stops at the first refusal and never prints the key.
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { spawned } from '../scripts/check.mjs'
 import { SERVED, root } from '../scripts/recipes.mjs'
 import { Refusal, standIn } from './standin.mjs'
 
@@ -36,7 +36,16 @@ after(() => rmSync(hookDir, { recursive: true, force: true }))
 const env = (port, extra) => ({ PATH: process.env.PATH, HOME: process.env.HOME, STANDIN_PORT: String(port), NODE_OPTIONS: redirect, NO_PROXY: '*', no_proxy: '*', ...extra })
 const leaks = (text, k) => text.includes(k) || text.includes(k.slice('c_serv_'.length))
 
-const bench = (port, extra, args = []) => spawned(process.execPath, [SCRIPT, ...args], root, env(port, extra))
+function bench(port, extra, args = []) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [SCRIPT, ...args], { cwd: root, env: env(port, extra) })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (chunk) => (stdout += chunk))
+    child.stderr.on('data', (chunk) => (stderr += chunk))
+    child.on('close', (code) => resolve({ code, stdout, stderr }))
+  })
+}
 
 // An answer for every method the script reads; `times` gets each call's arrival at the door, `refuse` replaces answers
 // (a value, or a promise of one).
