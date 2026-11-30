@@ -23,14 +23,16 @@ const METHODS = ['getSlot', 'getLatestBlockhash', 'getHealth', 'getVersion', 'ge
 const redirect = `--import=${pathToFileURL(fileURLToPath(new URL('redirect.mjs', import.meta.url)))}`
 // Loaded into the script beside redirect.mjs for the full run: at each fetch call it appends the script's last clock read,
 // the start the script paces its next call from, to the file BENCH_SENT names. The gaps are the script's own, so a slow
-// runner cannot shorten one.
+// runner cannot shorten one. Its timers fire 2 ms early by that clock, as one did on a loaded runner (two starts 199.8 ms
+// apart, CI run 46399668406), so the script must read the clock again rather than trust a timer.
 const hookDir = mkdtempSync(join(tmpdir(), 'benchmark-sent-'))
 const hook = join(hookDir, 'sent.mjs')
 writeFileSync(hook, `import { appendFileSync } from 'node:fs'
-const now = performance.now.bind(performance), fetch = globalThis.fetch
+const now = performance.now.bind(performance), fetch = globalThis.fetch, timer = globalThis.setTimeout
 let read
 performance.now = () => (read = now())
 globalThis.fetch = (...args) => { appendFileSync(process.env.BENCH_SENT, read + '\\n'); return fetch(...args) }
+globalThis.setTimeout = (f, ms, ...rest) => timer(f, Math.max(1, ms - 2), ...rest)
 `)
 after(() => rmSync(hookDir, { recursive: true, force: true }))
 const env = (port, extra) => ({ PATH: process.env.PATH, HOME: process.env.HOME, STANDIN_PORT: String(port), NODE_OPTIONS: redirect, NO_PROXY: '*', no_proxy: '*', ...extra })
@@ -111,7 +113,7 @@ test('a 5xx counts as one of that method\'s tries and is not sent again', async 
   assert.deepEqual(r.calls, upTo('getVersion', 1))
 })
 
-test('a full run: 374 served reads in a fixed order, one at a time at least 200 ms apart, whatever the environment asks', async () => {
+test('a full run: 374 served reads in a fixed order, one at a time at least 200 ms apart even when a timer fires early, whatever the environment asks', async () => {
   // A key body echoed in an answer is masked like the whole key.
   const echo = () => new Refusal(200, -32000, `echoed ${key.slice('c_serv_'.length)}`)
   // One answer held for 500 ms: the next call must not leave before it, so the calls never overlap.
@@ -122,8 +124,8 @@ test('a full run: 374 served reads in a fixed order, one at a time at least 200 
   assert.equal(r.code, 0, r.stderr)
   assert.deepEqual(r.calls, METHODS.flatMap((m) => Array(11).fill(m)))
   for (const m of METHODS) assert.ok(SERVED.has(m), `${m} is not a served method`)
-  // Each call's start as the script stamped it. The script's timer runs 1 ms past 200 ms after the last start, for a timer
-  // that fires a fraction early, and load only delays a timer: no gap is under 200 ms, and all 373 are checked.
+  // Each call's start as the script stamped it. The script starts a call only once its own clock says 200 ms have passed since
+  // the last start, however early a timer fires: no gap is under 200 ms, and all 373 are checked.
   const sent = readFileSync(sentFile, 'utf8').trim().split('\n').map(Number)
   assert.equal(sent.length, 374)
   const gap = Math.min(...sent.slice(1).map((t, i) => t - sent[i]))

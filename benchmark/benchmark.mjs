@@ -35,8 +35,8 @@ const clean = (s) => String(s).split(key).join("***").split(body).join("***");  
 const STOP = { 401: [3, "the key was refused"], 402: [3, "the account is out of credits"], 403: [3, "the key was refused"], 429: [4, "the rate was refused: wait before the next run"] };
 let calls = 0, last = -GAP_MS, stop = null, dead = 0;
 async function post(method, params) {
-  const wait = last + GAP_MS - performance.now();
-  if (wait > 0) await new Promise((r) => setTimeout(r, Math.ceil(wait) + 1));   // a timer may fire a fraction early
+  // A timer can fire early by this clock: wait again until it says GAP_MS have passed since the last start.
+  for (let wait; (wait = last + GAP_MS - performance.now()) > 0; ) await new Promise((r) => setTimeout(r, Math.ceil(wait)));
   const t = last = performance.now(); calls++;
   let r, j;
   try {
