@@ -1,4 +1,4 @@
-// Read the USD price of a few mints with one prices call. The table behind it is rebuilt about every 30 seconds.
+// Read the USD price of a few mints with one prices call. The table behind it is rebuilt about every 5 seconds.
 import { createCarbium, isCarbiumError } from '@carbium/sdk'
 
 const mints = [

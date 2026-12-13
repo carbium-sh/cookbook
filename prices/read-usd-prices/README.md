@@ -1,7 +1,7 @@
 # Read USD prices
 
 Reads the USD price of SOL, USDC and USDT with one `prices` call. A mint the table does not carry is left out, and a
-price can be `null`. The table is rebuilt about every 30 seconds, so one call gives the current one.
+price can be `null`. The table is rebuilt about every 5 seconds, so one call gives the current one.
 
 It needs no key. With `CARBIUM_KEY` unset it calls services.carbium.sh without one, which serves `quote`, `swap` and
 `prices` at up to 30 calls a minute per IP address. For more, set `CARBIUM_KEY` to your service key (`c_serv_...`,
