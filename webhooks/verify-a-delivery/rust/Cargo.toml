@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-carbium = { version = "0.1", features = ["webhooks"] }
+carbium = { version = "0.2", features = ["webhooks"] }
 base64 = "0.23"
 hmac = "0.13"
 sha2 = "0.11"
