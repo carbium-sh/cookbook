@@ -49,7 +49,7 @@ jobs:
         working-directory: cookbook
   live:
     # Every example once against services.carbium.sh with the capped test key, one language after the other, one
-    # example at a time, 1 s apart. Never for a pull request from a fork: the key stays in the environment live and
+    # example at a time, 1 s apart. Never for a pull request: the key stays in the environment live, which admits main only, and
     # reaches the run step only.
     needs: build
     if: github.event_name != 'pull_request'
