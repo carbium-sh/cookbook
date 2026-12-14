@@ -66,9 +66,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "carbium"
-version = "0.1.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e61921444e7ec6d5052169ff4291ce787eaf09697abc6942cf5a905cf1cbf87"
+checksum = "94bf72dbb4901f97138bb5e59e7124f018ee7002cb5483021baa375bfea46321"
 dependencies = [
  "base64",
  "futures-util",

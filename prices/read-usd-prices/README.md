@@ -18,7 +18,7 @@ Or with Python 3.11 or later:
 ```sh
 cd python
 python3 -m venv .venv && . .venv/bin/activate
-pip install 'carbium>=0.1,<0.2'
+pip install 'carbium>=0.2,<0.3'
 python main.py
 ```
 
