@@ -52,7 +52,7 @@ jobs:
     # example at a time, 1 s apart. Never for a pull request from a fork: the key stays in the environment live and
     # reaches the run step only.
     needs: build
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: live
