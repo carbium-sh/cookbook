@@ -2,8 +2,8 @@
 
 Subscribes with `logsSubscribe` and `{"mentions": [wallet]}`, which fires for every transaction that touches the
 wallet, then reads the balance it starts from with `getBalance`. It waits at most 10 seconds for one notification,
-prints it (or `null` when none came), unsubscribes and exits. A plain wallet sends nothing on `accountSubscribe`; this
-pair is the way to follow one. The key travels in the `x-api-key` header: in TypeScript the recipe passes the `ws` package
+prints it (or `null` when none came), unsubscribes and exits. `accountSubscribe` on a wallet sends its SOL balance
+when it changes; this pair names the transaction too. The key travels in the `x-api-key` header: in TypeScript the recipe passes the `ws` package
 and `carrier: 'header'`, because Node's own WebSocket cannot send that header; Python, Rust and Go send it there by
 default.
 
