@@ -3,11 +3,13 @@
 Small examples that call Carbium's Solana services at `services.carbium.sh`. Each recipe is one task in its own folder,
 written as one short file per language, TypeScript, Python, Rust and Go, that you can copy into your own code.
 
+Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.sh/docs) | [SDKs and tools](https://carbium.sh/sdk) | [Plans](https://carbium.sh/pricing.md)
+
 ## Recipes
 
 <!-- index: written by scripts/index.mjs from the recipe.json files -->
 
-### RPC
+### [RPC](https://carbium.sh/docs/rpc)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
@@ -15,38 +17,38 @@ written as one short file per language, TypeScript, Python, Rust and Go, that yo
 | [Look up a transaction](rpc/look-up-a-transaction/) | Take a recent signature, read its status, then the transaction itself. | [TypeScript](rpc/look-up-a-transaction/typescript/) | [Python](rpc/look-up-a-transaction/python/) | [Rust](rpc/look-up-a-transaction/rust/) | [Go](rpc/look-up-a-transaction/go/) |
 | [Page through a wallet's history](rpc/page-wallet-history/) | Read an address's signatures two pages deep, with a before cursor and with a page token. | [TypeScript](rpc/page-wallet-history/typescript/) | [Python](rpc/page-wallet-history/python/) | [Rust](rpc/page-wallet-history/rust/) | [Go](rpc/page-wallet-history/go/) |
 
-### DAS
+### [DAS](https://carbium.sh/docs/das)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [List a wallet's tokens and NFTs](das/list-wallet-assets/) | Page through everything one wallet holds with getAssetsByOwner, 10 assets a page. | [TypeScript](das/list-wallet-assets/typescript/) | [Python](das/list-wallet-assets/python/) | [Rust](das/list-wallet-assets/rust/) | [Go](das/list-wallet-assets/go/) |
 | [Read a token](das/read-a-token/) | Read a mint's name and symbol, its supply and one holder's balance. | [TypeScript](das/read-a-token/typescript/) | [Python](das/read-a-token/python/) | [Rust](das/read-a-token/rust/) | [Go](das/read-a-token/go/) |
 
-### WebSocket
+### [WebSocket](https://carbium.sh/docs/websocket)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [Follow a wallet over WebSocket](websocket/follow-a-wallet/) | Subscribe to a wallet's transactions, read its balance, take one notification and unsubscribe. | [TypeScript](websocket/follow-a-wallet/typescript/) | [Python](websocket/follow-a-wallet/python/) | [Rust](websocket/follow-a-wallet/rust/) | [Go](websocket/follow-a-wallet/go/) |
 
-### Quote
+### [Quote](https://carbium.sh/docs/quote)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [Quote a swap](quote/quote-a-swap/) | Quote 0.01 SOL to USDC: the amount out, the floor, the route and the fee. | [TypeScript](quote/quote-a-swap/typescript/) | [Python](quote/quote-a-swap/python/) | [Rust](quote/quote-a-swap/rust/) | [Go](quote/quote-a-swap/go/) |
 
-### Swap
+### [Swap](https://carbium.sh/docs/quote)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [Build an unsigned swap](swap/build-an-unsigned-swap/) | Quote 0.01 SOL to USDC and build the swap for your own wallet to sign, with what it costs. | [TypeScript](swap/build-an-unsigned-swap/typescript/) | [Python](swap/build-an-unsigned-swap/python/) | [Rust](swap/build-an-unsigned-swap/rust/) | [Go](swap/build-an-unsigned-swap/go/) |
 
-### Prices
+### [Prices](https://carbium.sh/docs/prices)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [Read USD prices](prices/read-usd-prices/) | Read the USD price of a few mints with one prices call. | [TypeScript](prices/read-usd-prices/typescript/) | [Python](prices/read-usd-prices/python/) | [Rust](prices/read-usd-prices/rust/) | [Go](prices/read-usd-prices/go/) |
 
-### Webhooks
+### [Webhooks](https://carbium.sh/docs/webhooks)
 
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
@@ -56,10 +58,11 @@ written as one short file per language, TypeScript, Python, Rust and Go, that yo
 
 ## Run a recipe
 
-Each example that calls a service reads your service key (`c_serv_...`, from the dashboard at carbium.sh) from
-`CARBIUM_KEY`. The SDK sends it in the `x-api-key` header, never in a URL. Quote a swap, Build an unsigned swap and Read
-USD prices also run with `CARBIUM_KEY` unset: they then call services.carbium.sh with no key, which serves `quote`,
-`swap` and `prices` at up to 30 calls a minute per IP address. With Node 24:
+Each example that calls a service reads your service key (`c_serv_...`, from the dashboard at
+[carbium.sh](https://carbium.sh)) from `CARBIUM_KEY`. The SDK sends it in the `x-api-key` header, never in a URL.
+Quote a swap, Build an unsigned swap and Read USD prices also run with `CARBIUM_KEY` unset: they then call
+services.carbium.sh with no key, which serves `quote`, `swap` and `prices` at up to 30 calls a minute per IP address.
+With Node 24:
 
 ```sh
 cd rpc/get-balance/typescript
@@ -153,6 +156,15 @@ one and the others are SKIP.
 
 To add a recipe, add its folder with `recipe.json`, `README.md` and one folder per language, then run
 `node scripts/index.mjs`.
+
+## More from Carbium
+
+| | |
+|---|---|
+| [Starters](https://github.com/carbium-sh/starters) | Six projects: `npm create carbium-app@latest my-app` |
+| [Agent skills](https://github.com/carbium-sh/skills) | For Claude Code, Cursor, Codex and others: `npx skills add carbium-sh/skills` |
+| [MCP server](https://carbium.sh/sdk/mcp) | `npx -y @carbium/mcp` |
+| [API docs](https://carbium.sh/docs) | Every method with its limits and errors |
 
 ## License
 

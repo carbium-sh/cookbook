@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { listRecipes, root } from './recipes.mjs'
 
 const SERVICES = { rpc: 'RPC', das: 'DAS', websocket: 'WebSocket', stream: 'Carbon Stream', quote: 'Quote', swap: 'Swap', prices: 'Prices', health: 'Health', webhooks: 'Webhooks', account: 'Account API', dca: 'DCA API', tokens: 'Token API' }
+// The docs page a service's heading links to. A service with no entry gets a plain heading.
+const DOCS = { rpc: 'rpc', das: 'das', websocket: 'websocket', quote: 'quote', swap: 'quote', prices: 'prices', webhooks: 'webhooks' }
 const LANGUAGES = { typescript: 'TypeScript', python: 'Python', rust: 'Rust', go: 'Go' }
 const START = '<!-- index: written by scripts/index.mjs from the recipe.json files -->'
 const END = '<!-- end of index -->'
@@ -20,7 +22,7 @@ export function build(readme, recipes = listRecipes()) {
     const rows = recipes.filter((r) => r.recipe.service === service)
     if (rows.length === 0) return []
     return [
-      `### ${name}`,
+      DOCS[service] ? `### [${name}](https://carbium.sh/docs/${DOCS[service]})` : `### ${name}`,
       '',
       `| Recipe | What it does | ${languages.map((l) => LANGUAGES[l]).join(' | ')} |`,
       `|---|---|${languages.map(() => '---|').join('')}`,

@@ -8,7 +8,7 @@ import { listRecipes } from '../scripts/recipes.mjs'
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
 
 test('the committed README index is exactly what the builder writes', () => {
-  const edited = readme.replace('| [', '| [Edited by hand ')
+  const edited = readme.replace('\n| [', '\n| [Edited by hand ')
   assert.notEqual(edited, readme)
   assert.notEqual(build(edited), edited)
   assert.equal(build(readme), readme)
