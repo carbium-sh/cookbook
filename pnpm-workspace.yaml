@@ -1,2 +1,5 @@
 packages:
   - '*/*/typescript'
+# Our own package, exempt from pnpm's wait for new releases at this one version.
+minimumReleaseAgeExclude:
+  - '@carbium/sdk@0.2.4'

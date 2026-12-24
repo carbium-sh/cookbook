@@ -2,4 +2,4 @@ module github.com/carbium-sh/cookbook/das/list-wallet-assets/go
 
 go 1.26.0
 
-require github.com/carbium-sh/carbium-go v0.2.1
+require github.com/carbium-sh/carbium-go v0.2.4
