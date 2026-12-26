@@ -45,6 +45,10 @@ It is not a load test. Probing or load testing the services needs Carbium's writ
 
 ## quotes.mjs: the router
 
+You may test Carbium without asking us, and publish the result with our name on it, good or bad
+([Terms](https://carbium.sh/terms), 6.7). Say when and how you measured, and stay within your plan's limits, or the limit for
+calls without a key.
+
 It asks for the price of selling 1 SOL into each of 40 coins, and counts what came back. No key, no wallet, no
 dependencies, Node 20 or later. It takes about a minute and a half:
 
@@ -61,7 +65,7 @@ node quotes.mjs coins.txt
 ```
 
 Every coin gets a line with its result, its time and the quoted amount you would receive, in the coin's smallest unit. Then
-the counts, and all of it in one line for your notes, with the date, the amount and the number of coins.
+the counts, and all of it in one line with the date, the amount and the number of coins, ready to publish.
 
 | Count | What came back |
 |---|---|

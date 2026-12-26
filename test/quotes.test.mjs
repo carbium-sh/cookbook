@@ -75,7 +75,7 @@ test('with no key and no argument it asks its 40 coins once each, never more tha
   for (const t of r.starts) assert.ok(r.starts.filter((s) => s >= t && s < t + 60_000).length <= 30)
   assert.ok(r.starts.at(-1) - r.starts[0] < 100_000, 'it ends within two minutes')
   assert.deepEqual(counts(r.stdout), { 'coins asked': 40, 'priced in full': 40, 'priced in part': 0, 'no route': 0, 'no answer': 0 })
-  assert.match(r.stdout, /, in one line:\n/)
+  assert.match(r.stdout, /^To publish, in one line /m)
   assert.match(oneLine(r.stdout), /^Carbium quotes, 20\d\d-\d\d-\d\d \d\d:\d\d UTC, 1 SOL into each of 40 coins \(the script's list of well-known coins\), no key: 40 priced in full, 0 in part, 0 no route, 0 no answer; p50 \d+ ms and p95 \d+ ms over 40 prices, /)
 })
 

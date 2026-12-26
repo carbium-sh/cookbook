@@ -119,6 +119,6 @@ no answer        ${count["no answer"]}
 p50 ms           ${p50}
 p95 ms           ${p95}${again ? `\nasked again      ${again} after a 429` : ""}
 
-For your notes, in one line:
+To publish, in one line (add where your machine is):
 Carbium quotes, ${begun.toISOString().slice(0, 16).replace("T", " ")} UTC, 1 SOL into each of ${coins.length} coins (${from === undefined ? "the script's list of well-known coins" : "my own list"}), ${key ? "with a key" : "no key"}: ${count["in full"]} priced in full, ${count["in part"]} in part, ${count["no route"]} no route, ${count["no answer"]} no answer; ${times.length ? `p50 ${p50} ms and p95 ${p95} ms over ${times.length} prices` : "no times, no coin had a price"}, from my machine over my network, one call at a time.`);
 process.exit(times.length ? 0 : 1);
