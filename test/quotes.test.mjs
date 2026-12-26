@@ -75,6 +75,7 @@ test('with no key and no argument it asks its 40 coins once each, never more tha
   for (const t of r.starts) assert.ok(r.starts.filter((s) => s >= t && s < t + 60_000).length <= 30)
   assert.ok(r.starts.at(-1) - r.starts[0] < 100_000, 'it ends within two minutes')
   assert.deepEqual(counts(r.stdout), { 'coins asked': 40, 'priced in full': 40, 'priced in part': 0, 'no route': 0, 'no answer': 0 })
+  assert.match(r.stdout, /, in one line:\n/)
   assert.match(oneLine(r.stdout), /^Carbium quotes, 20\d\d-\d\d-\d\d \d\d:\d\d UTC, 1 SOL into each of 40 coins \(the script's list of well-known coins\), no key: 40 priced in full, 0 in part, 0 no route, 0 no answer; p50 \d+ ms and p95 \d+ ms over 40 prices, /)
 })
 
@@ -128,7 +129,7 @@ test('a second 429 for the same coin, or no answer three times in a row, ends th
   assert.equal(rate.code, 4)
   assert.deepEqual(rate.asked.map((p) => p.dst_mint), [USDC, a, a])
   assert.match(rate.stderr, /^stopped: the rate was refused twice \(HTTP 429\)/)
-  assert.ok(!/In one line/.test(rate.stdout))
+  assert.ok(!/in one line/.test(rate.stdout))
   const told = (seconds) => new Response('busy', { status: 429, headers: { 'retry-after': seconds } })
   const opening = await run({ list: [a], plant: { [USDC]: () => told('8') } })
   assert.equal(opening.code, 0, opening.stderr)
@@ -143,7 +144,7 @@ test('a second 429 for the same coin, or no answer three times in a row, ends th
   assert.equal(down.code, 1)
   assert.equal(down.starts.length, 3)
   assert.match(down.stderr, /^stopped: three calls in a row got no answer \(over 5 s, or no connection\)\n$/)
-  assert.ok(!/In one line/.test(down.stdout))
+  assert.ok(!/in one line/.test(down.stdout))
 })
 
 test('with a key it sends it, one call every 0.5 s, and never prints it; a refused key ends the run', async () => {
