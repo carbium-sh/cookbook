@@ -1,4 +1,4 @@
-// Follow a wallet over WebSocket. logsSubscribe with mentions fires for every transaction that touches the wallet;
+// Follow a wallet over WebSocket. logsSubscribe with mentions fires for every transaction that names the wallet;
 // getBalance reads the balance it starts from. The example takes at most one notification within 10 seconds, then
 // unsubscribes and exits.
 package main

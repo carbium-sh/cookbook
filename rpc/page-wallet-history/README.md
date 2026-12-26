@@ -4,6 +4,9 @@ Reads one address's signatures, newest first, 5 a page. `getSignaturesForAddress
 to the last signature of the page before; a page shorter than the limit is the last. `getTransactionsForAddress` pages
 with the `paginationToken` of its answer, which is `null` on the last page. The example stops after two pages of each.
 
+An address's history holds the transactions that name it, and a token payment names the recipient's token account. To
+read what a wallet was paid in a token, take its account from `getTokenAccountsByOwner` and ask with that account.
+
 The two read different stores. `getSignaturesForAddress` reads an index that keeps up to 30 days.
 `getTransactionsForAddress` reads only down to `historyFloor`, the ledger floor it returns, so for an address that has
 been quiet since then it answers no rows and a `null` token while the first still pages.
