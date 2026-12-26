@@ -45,7 +45,7 @@ It is not a load test. Probing or load testing the services needs Carbium's writ
 
 ## quotes.mjs: the router
 
-You may test Carbium without asking us, and publish the result with our name on it, good or bad
+You may test Carbium without asking us, and publish the result with our name on it, whatever it shows
 ([Terms](https://carbium.sh/terms), 6.7). Say when and how you measured, and stay within your plan's limits, or the limit for
 calls without a key.
 
