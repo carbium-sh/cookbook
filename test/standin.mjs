@@ -1,7 +1,8 @@
 // A stand-in for the services.carbium.sh door, on 127.0.0.1. Examples reach it through redirect.mjs, so a test needs no
 // network and no real key.
 // - HTTP: with the one key it is given it answers the methods in `answers`: a result, or a function of (params, n), n
-//   counting that method's calls from 1, that returns a result or a Refusal, or a promise of one. With no x-api-key header it
+//   counting that method's calls from 1, that returns a result or a Refusal, or a promise of one; a web Response goes out as
+//   it is, for a header or a body that is no JSON. With no x-api-key header it
 //   answers the public methods the same way, as the door does; any other key gets the door's 401, and no key on any other
 //   method its 401 KEY_REQUIRED.
 // - WebSocket: with that key it acks every subscribe and unsubscribe; `socket.notification` is pushed with each ack, in
@@ -44,6 +45,7 @@ export function standIn({ key, answers = {}, socket = {}, tls, port = 0 }) {
       if (!(method in answers)) return reply(200, { error: { code: -32601, message: 'Method not found' } })
       counts[method] = (counts[method] ?? 0) + 1
       const answer = await (typeof answers[method] === 'function' ? answers[method](params, counts[method]) : answers[method])
+      if (answer instanceof Response) return res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(await answer.text())
       if (answer instanceof Refusal) return reply(answer.status, { error: answer.error })
       reply(200, { result: answer })
       if (socket.closeAfter?.call === method) setTimeout(() => sockets.clients.forEach((ws) => ws.close(...socket.closeAfter.close)), 100)
