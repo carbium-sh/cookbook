@@ -45,7 +45,7 @@ func main() {
 		"priorityFeeLamports":  swap.PriorityFeeLamports,
 		"rentLamports":         swap.RentLamports,
 		"lastValidBlockHeight": swap.LastValidBlockHeight,
-		// Base64. Decode it as a versioned transaction and sign it with your own wallet.
+		// Base64, unsigned. The README of carbium-go names a library that signs it with your own wallet.
 		"transaction": swap.Transaction,
 	})
 }
