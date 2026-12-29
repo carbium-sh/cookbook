@@ -105,7 +105,7 @@ for (const [name, mint] of coins) {
   if (a.is === "429") stopNow(4, `stopped: the rate was refused twice (HTTP 429). ${key ? "Your key is over a limit of its plan: wait a minute" : "Without a key, everybody behind your address shares 30 calls a minute, and all callers without a key share one more limit. Wait a minute, or use your own key"}`);
   count[a.is]++;
   if (a.ms !== undefined) times.push(a.ms);
-  // the quoted amount in the coin's smallest unit, after Carbium's 0.05 % fee and the coin's own transfer fee; network costs are not in it
+  // the quoted amount in the coin's smallest unit, after Carbium's fee (at most 0.05 %) and the coin's own transfer fee; network costs are not in it
   console.log(`${name.padEnd(wide)}  ${a.is.padEnd(9)}  ${a.ms === undefined ? a.why : `${a.ms.toFixed(0).padStart(4)} ms  ${a.out}${a.is === "in part" ? ` for ${a.sold} lamports` : ""}`}`);
   if (dead >= 3) stopNow(1, "stopped: three calls in a row got no answer (over 5 s, or no connection)");
 }

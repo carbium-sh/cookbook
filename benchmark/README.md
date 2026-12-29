@@ -96,7 +96,7 @@ told, at most 60, and asks for that coin one more time. No other coin is asked t
 - Ask both for the same coin, the same amount and the same direction, at the same moment and from the same machine. A price
   can move between two calls.
 - Compare the amounts after the router's fee and the coin's own transfer fee. Both are already taken off the amount printed
-  here (Carbium's fee is 0.05%). Check that the other amount is after its fees too. The network's fees and the rent for a new
+  here (Carbium's is at most 0.05%). Check that the other amount is after its fees too. The network's fees and the rent for a new
   token account are not in it.
 - Count partial prices separately. A price for a quarter of your amount is not a price for your amount.
 - Read the answer, not only the HTTP status. Carbium mostly says "no route" with HTTP 200.
