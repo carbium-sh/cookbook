@@ -88,7 +88,7 @@ told, at most 60, and asks for that coin one more time. No other coin is asked t
 | 0 | at least one coin got a price |
 | 1 | no coin got a price, or three calls in a row got no answer (then no counts are printed) |
 | 2 | the list, the argument or the key is wrong |
-| 3 | the key was refused, or its account has no quote plan |
+| 3 | the key was refused, or its account has no quote plan or has used up its quotes of the month |
 | 4 | the rate was refused twice for one coin |
 
 ### When you set another router beside it
