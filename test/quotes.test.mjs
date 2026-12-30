@@ -17,7 +17,7 @@ const key = ['c_serv', `quotes${randomBytes(10).toString('hex')}`].join('_')
 const dir = mkdtempSync(join(tmpdir(), 'quotes-'))
 after(() => rmSync(dir, { recursive: true, force: true }))
 // Loaded into the script beside redirect.mjs. The waits of its own (0.4 to 60 s) pass at once and move its clock on by as
-// much, so a run of 84 s takes one; a timer still fires 2 ms early by that clock, as one can. Its limit of 5 s on a call is
+// much, so a run of 84 s takes one; a timer still fires 20 ms early by that clock. Its limit of 5 s on a call is
 // 0.3 s here. At each fetch it appends the start it paces the next call from to the file QUOTES_SENT names.
 const hook = join(dir, 'clock.mjs')
 writeFileSync(hook, `import { appendFileSync } from 'node:fs'
@@ -25,7 +25,7 @@ const now = performance.now.bind(performance), fetch = globalThis.fetch, timer =
 let read, skew = 0
 performance.now = () => (read = now() + skew)
 globalThis.fetch = (...args) => { appendFileSync(process.env.QUOTES_SENT, read + '\\n'); return fetch(...args) }
-globalThis.setTimeout = (f, ms, ...rest) => (new Error().stack.includes('quotes.mjs') ? ((skew += Math.max(0, ms - 2)), timer(f, Math.min(1, ms), ...rest)) : timer(f, ms, ...rest))
+globalThis.setTimeout = (f, ms, ...rest) => (new Error().stack.includes('quotes.mjs') ? ((skew += Math.max(0, ms - 20)), timer(f, Math.min(1, ms), ...rest)) : timer(f, ms, ...rest))
 AbortSignal.timeout = () => limit(300)
 `)
 const imports = [new URL('redirect.mjs', import.meta.url), pathToFileURL(hook)].map((u) => `--import=${u}`).join(' ')
