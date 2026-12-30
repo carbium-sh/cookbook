@@ -17,15 +17,15 @@ const key = ['c_serv', `quotes${randomBytes(10).toString('hex')}`].join('_')
 const dir = mkdtempSync(join(tmpdir(), 'quotes-'))
 after(() => rmSync(dir, { recursive: true, force: true }))
 // Loaded into the script beside redirect.mjs. The waits of its own (0.4 to 60 s) pass at once and move its clock on by as
-// much, so a run of 84 s takes one; a timer still fires 2 ms early by that clock, as one can. Its limit of 5 s on a call is
+// much, so a run of 84 s takes one; a timer still fires 20 ms early by that clock. Its limit of 5 s on a call is
 // 0.3 s here. At each fetch it appends the start it paces the next call from to the file QUOTES_SENT names.
 const hook = join(dir, 'clock.mjs')
 writeFileSync(hook, `import { appendFileSync } from 'node:fs'
 const now = performance.now.bind(performance), fetch = globalThis.fetch, timer = globalThis.setTimeout, limit = AbortSignal.timeout.bind(AbortSignal)
 let read, skew = 0
 performance.now = () => (read = now() + skew)
-globalThis.fetch = (...args) => { appendFileSync(process.env.QUOTES_SENT, read + '\\n'); return fetch(...args) }
-globalThis.setTimeout = (f, ms, ...rest) => (new Error().stack.includes('quotes.mjs') ? ((skew += Math.max(0, ms - 2)), timer(f, Math.min(1, ms), ...rest)) : timer(f, ms, ...rest))
+globalThis.fetch = (...args) => { appendFileSync(process.env.QUOTES_SENT, read + ' ' + JSON.parse(args[1].body).params.dst_mint + '\\n'); return fetch(...args) }
+globalThis.setTimeout = (f, ms, ...rest) => (new Error().stack.includes('quotes.mjs') ? ((skew += Math.max(0, ms - 20)), timer(f, Math.min(1, ms), ...rest)) : timer(f, ms, ...rest))
 AbortSignal.timeout = () => limit(300)
 `)
 const imports = [new URL('redirect.mjs', import.meta.url), pathToFileURL(hook)].map((u) => `--import=${u}`).join(' ')
@@ -54,7 +54,8 @@ async function run({ list, plant = {}, env = {}, args, stdin, doorKey = key, clo
   child.stderr.on('data', (d) => (stderr += d))
   const code = await new Promise((resolve) => child.on('close', resolve))
   if (!closed) door.close()
-  return { code, stdout, stderr, asked, calls: door.calls, starts: readFileSync(sent, 'utf8').trim().split('\n').filter(Boolean).map(Number) }
+  const sends = readFileSync(sent, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split(' '))
+  return { code, stdout, stderr, asked, calls: door.calls, starts: sends.map(([at]) => Number(at)), startsOf: (coin) => sends.filter(([, to]) => to === coin).map(([at]) => Number(at)) }
 }
 const counts = (out) => Object.fromEntries([...out.matchAll(/^(coins asked|priced in full|priced in part|no route|no answer|asked again) +(\d+)/gm)].map((m) => [m[1], Number(m[2])]))
 const row = (out, name) => out.split('\n').find((l) => l.startsWith(name))
@@ -106,8 +107,7 @@ test('each answer lands in its own count: a part, an error at HTTP 200, a 400 ab
   assert.match(oneLine(r.stdout), /1 SOL into each of 15 coins \(my own list\), no key: 2 priced in full, 2 in part, 2 no route, 9 no answer; .* over 4 prices, /)
   const turns = r.asked.map((p) => p.dst_mint)
   assert.equal(turns.filter((m) => m === full).length, 1, 'a coin named twice is asked once')
-  const again = turns.lastIndexOf(rate)
-  assert.ok(r.starts[again] - r.starts[again - 1] >= 7000, 'it asked again before the 7 s it was told')
+  assert.ok(gaps(r.startsOf(rate)) >= 7000, 'it asked again before the 7 s it was told')
 })
 
 test('the times are those of the prices alone, p95 the third slowest of 40', async () => {

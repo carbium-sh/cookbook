@@ -64,11 +64,11 @@ if (from !== undefined) {
   coins = mints.map((m) => [m, m]);
 }
 const clean = (s) => (key ? String(s).split(key).join("***").split(key.slice(7)).join("***") : String(s)).replace(/[^ -~]/g, " ").slice(0, 80);
-const sleep = (ms) => new Promise((r) => setTimeout(r, Math.ceil(ms)));
+// A timer can fire early by this clock: wait again until it says the time has passed.
+const sleep = async (ms) => { for (const end = performance.now() + ms; (ms = end - performance.now()) > 0; ) await new Promise((r) => setTimeout(r, Math.ceil(ms))); };
 let last = -GAP_MS, dead = 0;
 async function ask(mint) {
-  // A timer can fire early by this clock: wait again until it says GAP_MS have passed since the last start.
-  for (let wait; (wait = last + GAP_MS - performance.now()) > 0; ) await sleep(wait);
+  await sleep(last + GAP_MS - performance.now());
   const t = last = performance.now();
   let r, j;
   try {
