@@ -25,7 +25,7 @@ async fn main() {
         "priorityFeeLamports": swap.priority_fee_lamports,
         "rentLamports": swap.rent_lamports,
         "lastValidBlockHeight": swap.last_valid_block_height,
-        // Base64. Decode it as a versioned transaction and sign it with your own wallet.
+        // Base64, unsigned. The README of the carbium crate has the program that signs it with your own wallet.
         "transaction": swap.transaction,
     }));
 }

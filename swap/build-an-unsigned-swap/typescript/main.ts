@@ -22,7 +22,7 @@ try {
     priorityFeeLamports: swap.priorityFeeLamports,
     rentLamports: swap.rentLamports,
     lastValidBlockHeight: swap.lastValidBlockHeight,
-    // Base64. Decode it as a VersionedTransaction and sign it with your own wallet.
+    // Base64, unsigned. The README of @carbium/sdk shows how your own wallet signs it.
     transaction: swap.transaction,
   }))
 } catch (error) {

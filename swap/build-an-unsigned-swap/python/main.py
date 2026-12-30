@@ -31,6 +31,6 @@ print(json.dumps({
     "priorityFeeLamports": swap["priorityFeeLamports"],
     "rentLamports": swap["rentLamports"],
     "lastValidBlockHeight": swap["lastValidBlockHeight"],
-    # Base64. Decode it as a versioned transaction and sign it with your own wallet.
+    # Base64, unsigned. The README of the carbium package shows how your own wallet signs it.
     "transaction": swap["transaction"],
 }))

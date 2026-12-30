@@ -71,7 +71,7 @@ export CARBIUM_KEY=<your c_serv_ key>
 node main.ts
 ```
 
-Or with Python 3.11 or later:
+Or with Python 3.11 or later (on Debian and Ubuntu, `sudo apt install python3-venv` comes first):
 
 ```sh
 cd rpc/get-balance/python
