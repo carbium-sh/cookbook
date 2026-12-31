@@ -6,6 +6,7 @@ use (
 	./das/read-a-token/go
 	./prices/read-usd-prices/go
 	./quote/quote-a-swap/go
+	./quote/quote-over-grpc/go
 	./rpc/get-balance/go
 	./rpc/look-up-a-transaction/go
 	./rpc/page-wallet-history/go

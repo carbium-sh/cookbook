@@ -1,0 +1,10 @@
+[package]
+name = "quote-quote-over-grpc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+carbium = { version = "0.2.14", features = ["quotes"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

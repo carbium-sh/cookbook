@@ -1,0 +1,9 @@
+{
+  "title": "Quote a swap over gRPC",
+  "summary": "The same quote over one open gRPC connection, with one line changed.",
+  "service": "quote",
+  "calls": ["quote"],
+  "env": [],
+  "languages": ["typescript", "python", "rust", "go"],
+  "expect": { "keys": ["inputMint", "outputMint", "inAmount", "outAmount", "minAmountOut", "route", "quoteId"] }
+}

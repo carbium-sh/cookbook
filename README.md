@@ -35,6 +35,7 @@ Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.s
 | Recipe | What it does | TypeScript | Python | Rust | Go |
 |---|---|---|---|---|---|
 | [Quote a swap](quote/quote-a-swap/) | Quote 0.01 SOL to USDC: the amount out, the floor, the route and the fee. | [TypeScript](quote/quote-a-swap/typescript/) | [Python](quote/quote-a-swap/python/) | [Rust](quote/quote-a-swap/rust/) | [Go](quote/quote-a-swap/go/) |
+| [Quote a swap over gRPC](quote/quote-over-grpc/) | The same quote over one open gRPC connection, with one line changed. | [TypeScript](quote/quote-over-grpc/typescript/) | [Python](quote/quote-over-grpc/python/) | [Rust](quote/quote-over-grpc/rust/) | [Go](quote/quote-over-grpc/go/) |
 
 ### [Swap](https://carbium.sh/docs/quote)
 
@@ -60,7 +61,7 @@ Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.s
 
 Each example that calls a service reads your service key (`c_serv_...`, from the dashboard at
 [carbium.sh](https://carbium.sh)) from `CARBIUM_KEY`. The SDK sends it in the `x-api-key` header, never in a URL.
-Quote a swap, Build an unsigned swap and Read USD prices also run with `CARBIUM_KEY` unset: they then call
+Quote a swap, Quote a swap over gRPC, Build an unsigned swap and Read USD prices also run with `CARBIUM_KEY` unset: they then call
 services.carbium.sh with no key, which serves `quote`, `swap` and `prices` at up to 30 calls a minute per IP address.
 With Node 24:
 
@@ -142,7 +143,8 @@ Once the dependencies are installed, the tests need no network and no key. They 
 folders, and that the tables above are what `scripts/index.mjs` writes. Every example, in each language, runs against a stand-in for
 the service on 127.0.0.1, reached through `test/redirect.mjs` for Node, `test/python/sitecustomize.py` for Python, and for Rust and Go a hosts
 entry for `services.carbium.sh` on 127.0.0.1 with the stand-in on port 443 behind a certificate made for the run
-(`test/tls.mjs`, trusted through `SSL_CERT_FILE`), so the examples stay as a reader copies them. `COOKBOOK_LANGUAGES`
+(`test/tls.mjs`, trusted through `SSL_CERT_FILE`), so the examples stay as a reader copies them. The stand-in counts gRPC
+calls apart from HTTP ones: the recipe over gRPC must make its call there and none over HTTP. `COOKBOOK_LANGUAGES`
 picks the languages to run on a machine without every toolchain: with no key, an example that needs `CARBIUM_KEY` must call nothing and exit 2, and one that needs none must send no key and make exactly its calls, which `recipe.json` may list only from those the service answers with no key; with a made-up key it must exit 1 with the 401, send
 the key only in `x-api-key`, and print it nowhere; with every call answered it must make exactly the calls its
 `recipe.json` lists. A recipe that sends a transaction is refused. The checker's own tests run the examples against the stand-in too:

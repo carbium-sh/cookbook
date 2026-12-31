@@ -48,6 +48,21 @@ importers:
         specifier: ^0.2.0
         version: 0.2.4(ws@8.23.0)
 
+  quote/quote-over-grpc/typescript:
+    dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
+      '@carbium/sdk':
+        specifier: ^0.2.16
+        version: 0.2.16(@bufbuild/protobuf@2.17.0)(@connectrpc/connect-node@2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0)))(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))(ws@8.23.0)
+      '@connectrpc/connect':
+        specifier: ^2.4.2
+        version: 2.4.2(@bufbuild/protobuf@2.17.0)
+      '@connectrpc/connect-node':
+        specifier: ^2.4.2
+        version: 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
+
   rpc/get-balance/typescript:
     dependencies:
       '@carbium/sdk':
@@ -89,6 +104,30 @@ importers:
 
 packages:
 
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
+  '@carbium/sdk@0.2.16':
+    resolution: {integrity: sha512-DRcG1fLoGsDei2vpKR5l306rotErrZyRiJvqrZe1V9xSMVZOgHQJHv1RHX2zwAr6lgVPv9VQyGlSece/slY6/g==}
+    engines: {node: '>=22.12'}
+    peerDependencies:
+      '@bufbuild/protobuf': '*'
+      '@connectrpc/connect': '*'
+      '@connectrpc/connect-node': '*'
+      '@triton-one/yellowstone-grpc': '>=10.0.0 <11'
+      ws: ^8.18.0
+    peerDependenciesMeta:
+      '@bufbuild/protobuf':
+        optional: true
+      '@connectrpc/connect':
+        optional: true
+      '@connectrpc/connect-node':
+        optional: true
+      '@triton-one/yellowstone-grpc':
+        optional: true
+      ws:
+        optional: true
+
   '@carbium/sdk@0.2.4':
     resolution: {integrity: sha512-SD9U9fANeBx3aLPUtZxNTYkJATbYN4VQOms9pzsivV+XtryqIDF4UxXexw0dPZt1nKc/iisbe6FkZJzjBjzvEA==}
     engines: {node: '>=22.12'}
@@ -100,6 +139,18 @@ packages:
         optional: true
       ws:
         optional: true
+
+  '@connectrpc/connect-node@2.4.2':
+    resolution: {integrity: sha512-8ZTsZQC19CuwoG/lLDtfmTU/xKq1aZ+KCA4zcI022A7id8e2TAaSFFEWUA7Y3UpYN0uDEVcnVf0+UwKtHE5oow==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.7.0
+      '@connectrpc/connect': 2.4.2
+
+  '@connectrpc/connect@2.4.2':
+    resolution: {integrity: sha512-ohZcxVOCxUsBfb7j6odZFsJivykWRkqCQLv76tOlBp+3ni35SRiIqLcFZoUjB1NmzHLzuYNE5lzx5Q2Jg0QEqg==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.7.0
 
   '@types/node@24.19.2':
     resolution: {integrity: sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==}
@@ -265,9 +316,27 @@ packages:
 
 snapshots:
 
+  '@bufbuild/protobuf@2.17.0': {}
+
+  '@carbium/sdk@0.2.16(@bufbuild/protobuf@2.17.0)(@connectrpc/connect-node@2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0)))(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))(ws@8.23.0)':
+    optionalDependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.4.2(@bufbuild/protobuf@2.17.0)
+      '@connectrpc/connect-node': 2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
+      ws: 8.23.0
+
   '@carbium/sdk@0.2.4(ws@8.23.0)':
     optionalDependencies:
       ws: 8.23.0
+
+  '@connectrpc/connect-node@2.4.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.4.2(@bufbuild/protobuf@2.17.0)
+
+  '@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
 
   '@types/node@24.19.2':
     dependencies:
