@@ -1,0 +1,12 @@
+{
+  "name": "quote-quote-over-grpc",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node main.ts" },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@carbium/sdk": "^0.2.16",
+    "@connectrpc/connect": "^2.4.2",
+    "@connectrpc/connect-node": "^2.4.2"
+  }
+}

@@ -3,6 +3,7 @@
 // door answers with no key, as the service does) and passes its own expect. With a made-up key the door answers 401: the
 // example exits 1, prints that status, and the key shows nowhere in what it printed. With the stand-in's key every call
 // is answered, every page full: the example passes its expect and makes exactly the calls its recipe.json lists, in order.
+// A recipe in OVER_GRPC makes them all over gRPC and none over HTTP; every other recipe the other way round.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -25,10 +26,13 @@ const canary = ['c_serv', `cookbookcanary${randomBytes(12).toString('hex')}`].jo
 const redirect = `--import=${pathToFileURL(new URL('redirect.mjs', import.meta.url).pathname)}`
 // Node loads redirect.mjs; Python loads test/python/sitecustomize.py. Both send the example's calls to the stand-in.
 // Compiled examples reach it through a hosts entry for services.carbium.sh on 127.0.0.1 (set on the test side: the
-// container's --add-host, or the CI runner's /etc/hosts) and the stand-in on port 443 with a certificate they trust
+// container's --add-host, or the CI runner's /etc/hosts) and the stand-in on ports 443 and 2053 with a certificate they trust
 // through SSL_CERT_FILE. Toolchain settings pass through; no key does.
 const TOOLCHAIN = ['CARGO_HOME', 'RUSTUP_HOME', 'CARGO_NET_OFFLINE', 'CARGO_TARGET_DIR', 'GOPATH', 'GOCACHE', 'GOMODCACHE', 'GOFLAGS', 'GOPROXY', 'GOTOOLCHAIN', 'GOWORK']
 const COMPILED = new Set(['rust', 'go'])
+const OVER_GRPC = new Set(['quote/quote-over-grpc'])
+const called = ({ calls, grpcCalls }) => ({ http: calls, grpc: grpcCalls })
+const expected = (r, calls = r.recipe.calls) => (OVER_GRPC.has(r.id) ? { http: [], grpc: calls } : { http: calls, grpc: [] })
 const env = (port, extra = {}) => ({
   PATH: process.env.PATH,
   HOME: process.env.HOME,
@@ -51,9 +55,9 @@ async function hostsEntry() {
 }
 async function openDoor(language, options) {
   if (COMPILED.has(language)) await hostsEntry()
-  const tls = COMPILED.has(language) ? certificate() : undefined
-  const door = await standIn({ ...options, ...(tls ? { tls, port: 443 } : {}) })
-  door.env = (extra = {}) => env(door.port, { ...(tls ? { SSL_CERT_FILE: tls.caFile } : {}), ...extra })
+  const tls = certificate()
+  const door = await standIn({ ...options, tls, ...(COMPILED.has(language) ? { port: 443 } : {}) })
+  door.env = (extra = {}) => env(door.port, { STANDIN_GRPC_PORT: String(door.grpcPort), SSL_CERT_FILE: tls.caFile, NODE_EXTRA_CA_CERTS: tls.caFile, ...extra })
   return door
 }
 // COOKBOOK_LANGUAGES=rust,go runs only those languages' examples, for a machine that has only their toolchains.
@@ -107,7 +111,7 @@ for (const r of listRecipes()) {
         try {
           const result = await run(r.dir, language, { env: door.env() })
           assert.deepEqual(verdict(result, r.recipe.expect), { result: 'PASS', problems: [] })
-          assert.deepEqual(door.calls, r.recipe.calls)
+          assert.deepEqual(called(door), expected(r))
         } finally {
           door.close()
         }
@@ -120,7 +124,7 @@ for (const r of listRecipes()) {
           assert.equal(result.code, 2)
           assert.equal(result.stderr.trim(), 'set CARBIUM_KEY to your c_serv_ key')
           assert.equal(result.stdout, '')
-          assert.deepEqual(door.calls, [])
+          assert.deepEqual(called(door), expected(r, []))
         } finally {
           door.close()
         }
@@ -135,7 +139,7 @@ for (const r of listRecipes()) {
         const result = await run(r.dir, language, { env: door.env({ CARBIUM_KEY: canary }) })
         assert.equal(result.code, 1)
         // The first call listed in recipe.json reaches the door, is refused, and nothing follows it.
-        assert.deepEqual(door.calls, [r.recipe.calls[0].endsWith('Subscribe') ? 'websocket handshake' : r.recipe.calls[0]])
+        assert.deepEqual(called(door), expected(r, [r.recipe.calls[0].endsWith('Subscribe') ? 'websocket handshake' : r.recipe.calls[0]]))
         const error = lastObject(result.stderr)
         // One line on stderr, the error object, printed once.
         const lines = result.stderr.trimEnd().split('\n')
@@ -156,7 +160,7 @@ for (const r of listRecipes()) {
       try {
         const result = await run(r.dir, language, { env: door.env({ CARBIUM_KEY: key }) })
         assert.deepEqual(verdict(result, r.recipe.expect), { result: 'PASS', problems: [] })
-        assert.deepEqual(door.calls, r.recipe.calls)
+        assert.deepEqual(called(door), expected(r))
       } finally {
         door.close()
       }
@@ -165,6 +169,13 @@ for (const r of listRecipes()) {
 }
 
 const recipe = (id) => listRecipes().find((x) => x.id === id)
+
+for (const id of ['quote/quote-a-swap', 'quote/quote-over-grpc']) for (const language of recipe(id).languages.filter((l) => chosen(l) && !COMPILED.has(l))) test(`${id} (${language}) calls nobody when the stand-in's address is missing`, async () => {
+  const result = await run(recipe(id).dir, language, { env: { ...env(''), CARBIUM_KEY: key } })
+  assert.notEqual(result.code, 0)
+  assert.equal(result.stdout, '')
+  assert.match(result.stderr, OVER_GRPC.has(id) ? /STANDIN_GRPC_PORT is not set/ : /STANDIN_PORT is not set/)
+})
 
 for (const language of recipe('websocket/follow-a-wallet').languages.filter(chosen)) test(`websocket/follow-a-wallet (${language}) reports a socket the server closes for good after the ack, and exits 1`, async () => {
   const door = await openDoor(language, { key, answers, socket: { close: [1008, 'key_revoked'] } })
